@@ -212,6 +212,28 @@ termux_step_make_install() {
 	termux_glibc_make_syscall_without_fsc
 }
 
+termux_step_create_debscripts() {
+	# glibc đọc DNS và hosts từ $PREFIX/etc; tạo symlink tới bản của Termux,
+	# không có thì ghi file mặc định để tránh lỗi phân giải tên miền.
+	{
+		echo "#!$TERMUX_PREFIX_CLASSICAL/bin/sh"
+		echo "mkdir -p \"$TERMUX_PREFIX/etc\""
+		echo "for file in resolv.conf hosts; do"
+		echo "	if [ -e \"$TERMUX_PREFIX/etc/\$file\" ]; then"
+		echo "		continue"
+		echo "	fi"
+		echo "	if [ -e \"$TERMUX_PREFIX_CLASSICAL/etc/\$file\" ]; then"
+		echo "		ln -s \"$TERMUX_PREFIX_CLASSICAL/etc/\$file\" \"$TERMUX_PREFIX/etc/\$file\""
+		echo "	elif [ \"\$file\" = resolv.conf ]; then"
+		echo "		printf 'nameserver 8.8.8.8\\nnameserver 8.8.4.4\\n' > \"$TERMUX_PREFIX/etc/\$file\""
+		echo "	else"
+		echo "		printf '127.0.0.1 localhost\\n' > \"$TERMUX_PREFIX/etc/\$file\""
+		echo "	fi"
+		echo "done"
+		echo "exit 0"
+	} > postinst
+}
+
 termux_step_make_install_multilib() {
 	local glibc32_dir="${TERMUX_PKG_TMPDIR}/glibc32/"
 	mkdir -p ${glibc32_dir}

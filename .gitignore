@@ -8,4 +8,9 @@ clean.sh
 /ndk-patches/
 /output/
 /termux-packages/
+/wizk-packages/
 /result-checking/
+/debs/
+/artifacts/
+/r2-repo/
+/build_gpkg_*.txt

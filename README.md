@@ -1,20 +1,32 @@
-# Glibc packages for termux - git repo mirror
-![GitHub repo size](https://img.shields.io/github/repo-size/termux/glibc-packages)
-![Gpkg last build status](https://github.com/termux/glibc-packages/workflows/Build%20gpkg/badge.svg)
-![Repo last update status](https://github.com/termux/glibc-packages/workflows/Update%20repo/badge.svg)
-[![Join the chat at https://gitter.im/termux/termux](https://badges.gitter.im/termux/termux.svg)](https://gitter.im/termux/termux)
-[![Join the Termux discord server](https://img.shields.io/discord/641256914684084234.svg?label=&logo=discord&logoColor=ffffff&color=5865F2)](https://discord.gg/HXpF69X)
+# Glibc packages for WizkTerm
 
-This is a mirror of the [termux-pacman/glibc-packages](https://github.com/termux-pacman/glibc-packages) repository in which packages are compiled in debian format and published to the Termux service.
+Bộ recipe glibc cho WizkTerm, fork từ [termux/glibc-packages](https://github.com/termux/glibc-packages).
 
-To start using glibc packages, you need to install the `glibc-repo` package which will give you access to install them:
+- Recipe: `gpkg/`
+- Script build: lấy từ [xWizkMts/wizk-packages](https://github.com/xWizkMts/wizk-packages) qua `get-build-package.sh`, sau đó áp các patch trong `.github/patches/`
+- Repo phát hành: <https://wizk-repo-glibc.chuong.qzz.io/wizkterm-glibc> (Cloudflare R2)
+
+## Cài đặt
+
 ```
-pkg install glibc-repo -y
+mkdir -p "$PREFIX/etc/apt/sources.list.d" "$PREFIX/etc/apt/trusted.gpg.d"
+
+curl -fsSL https://wizk-repo-glibc.chuong.qzz.io/keys/wizkterm.gpg \
+  -o "$PREFIX/etc/apt/trusted.gpg.d/wizkterm.gpg"
+
+echo "deb [signed-by=$PREFIX/etc/apt/trusted.gpg.d/wizkterm.gpg] https://wizk-repo-glibc.chuong.qzz.io/wizkterm-glibc glibc stable" \
+  > "$PREFIX/etc/apt/sources.list.d/wizkterm-glibc.list"
+
+pkg update
 ```
 
-After this, you can install the `glibc-runner` package - this command simplifies working with the glibc environment:
-```
-pkg install glibc-runner -y
-```
+Gói glibc có hậu tố `-glibc` (ví dụ `coreutils-glibc`); riêng `glibc`, `glibc32` và `glibc-runner` giữ nguyên tên.
 
-Please note that due to the fact that this is a mirror, all actions described in [CONTRIBUTING.md](CONTRIBUTING.md) must be done in [termux-pacman/glibc-packages](https://github.com/termux-pacman/glibc-packages).
+## Build và phát hành
+
+Workflow `Build gpkg` build kiến trúc `aarch64` bằng image CGCT rồi publish lên R2:
+
+- Push thay đổi trong `gpkg/` lên `main`: build các gói thay đổi và publish.
+- `workflow_dispatch`: truyền danh sách gói cần build; bật `seed` khi repo còn trống để build không kiểm tra dependency.
+
+Khi sửa recipe, giữ nguyên các patch trong `.github/patches/` để script build lấy từ wizk-packages dùng đúng prefix của WizkTerm.

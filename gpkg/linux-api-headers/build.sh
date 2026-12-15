@@ -18,6 +18,14 @@ termux_step_make() {
 }
 
 termux_step_make_install() {
-	make -C "${TERMUX_PKG_SRCDIR}" INSTALL_HDR_PATH="${TERMUX__PREFIX__INCLUDE_DIR}" ARCH="${LINUX_ARCH}" headers_install
+	(
+		if [ "$TERMUX_ON_DEVICE_BUILD" = "false" ]; then
+			# headers_install builds host tools (fixdep) with HOSTCC, so the
+			# cross compiler must stay out of PATH.
+			unset CFLAGS CXXFLAGS CC CXX AR RANLIB NM CXXFILT HOSTCC HOSTCXX
+			export PATH="/usr/bin"
+		fi
+		make -C "${TERMUX_PKG_SRCDIR}" INSTALL_HDR_PATH="${TERMUX__PREFIX__INCLUDE_DIR}" ARCH="${LINUX_ARCH}" headers_install
+	)
 	rm -r "${TERMUX__PREFIX__INCLUDE_DIR}/drm"
 }

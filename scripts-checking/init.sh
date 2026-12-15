@@ -16,7 +16,7 @@ PATH_RESULT=$PWD/result-checking
 PATH_SCRIPTS=$PWD/scripts-checking
 PATH_REPO=$PWD/gpkg
 
-URL=https://packages.termux.dev/apt/termux-glibc/dists/glibc/stable/binary-$ARCH/Packages
+URL=https://wizk-repo-glibc.chuong.qzz.io/wizkterm-glibc/dists/glibc/stable/binary-$ARCH/Packages
 PACKAGES=$PATH_RESULT/Packages-$ARCH
 
 source $PATH_SCRIPTS/package.sh

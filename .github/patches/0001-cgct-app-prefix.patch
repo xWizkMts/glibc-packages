@@ -1,0 +1,13 @@
+--- a/scripts/build/termux_step_setup_variables.sh
++++ b/scripts/build/termux_step_setup_variables.sh
+@@ -38,7 +38,9 @@
+ 
+ 	if [ "$TERMUX_PACKAGE_LIBRARY" = "glibc" ]; then
+ 		termux_build_props__set_termux_prefix_dir_and_sub_variables "$TERMUX__PREFIX_GLIBC"
+-		if [ "$TERMUX_ON_DEVICE_BUILD" = "false" ] && [ "$TERMUX_PREFIX" != "$CGCT_DEFAULT_PREFIX" ]; then
++		if [ "$TERMUX_ON_DEVICE_BUILD" = "false" ]; then
++			# CGCT biên dịch cứng prefix com.termux; biến này chuyển các đường dẫn
++			# include/lib sang prefix thực tế của app.
+ 			export CGCT_APP_PREFIX="$TERMUX_PREFIX"
+ 		fi
+ 		if ! termux_package__is_package_name_have_glibc_prefix "$TERMUX_PKG_NAME"; then
