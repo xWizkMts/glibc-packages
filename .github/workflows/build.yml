@@ -155,7 +155,11 @@ jobs:
             "${{ vars.R2_PUBLIC_URL }}/wizkterm-glibc"
         fi
 
-        ./scripts/run-docker.sh ./build-package.sh "${build_flags[@]}" -a aarch64 --library glibc "${packages[@]}"
+        if ! ./scripts/run-docker.sh ./build-package.sh "${build_flags[@]}" -a aarch64 --library glibc "${packages[@]}"; then
+          # In config.log khi configure thất bại để chẩn đoán từ log CI.
+          ./scripts/run-docker.sh bash -c 'for log in $(find /home/builder/.termux-build -name config.log 2>/dev/null); do echo "===== $log"; tail -60 "$log"; done' || true
+          exit 1
+        fi
 
     - name: Generate build artifacts
       if: always()
