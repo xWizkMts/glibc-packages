@@ -41,6 +41,9 @@ termux_step_pre_configure() {
 	# GCC 16 mặc định -std=gnu++23; libcody của GCC 14 dùng literal u8 kiểu
 	# char8_t nên không biên dịch được, cần giữ chuẩn C++17.
 	CXXFLAGS+=" -std=gnu++17"
+	# libcody/configure đòi chính xác __cplusplus == 201103; đổi sang kiểm tra
+	# tối thiểu để chấp nhận -std=gnu++17 trong CXXFLAGS.
+	sed -i 's/__cplusplus != 201103/__cplusplus < 201103L/' ${TERMUX_PKG_SRCDIR}/libcody/configure
 }
 
 termux_step_configure() {
