@@ -193,9 +193,15 @@ jobs:
         path: ./
     - name: Extract *.deb files
       run: |
-        for archive in debs-*/debs-aarch64-${{ github.sha }}.tar; do
-          tar xf "$archive"
-        done
+        # download-artifact giải nén thẳng vào thư mục làm việc, không tạo
+        # thư mục con theo tên artifact.
+        archive="$(find . -name "debs-aarch64-${{ github.sha }}.tar" -print -quit)"
+        if [ -z "$archive" ]; then
+          echo "::error::Không tìm thấy artifact debs-aarch64-${{ github.sha }}.tar"
+          find . -maxdepth 2 -name '*.tar' | head
+          exit 1
+        fi
+        tar xf "$archive"
         find debs -maxdepth 1 -name '*.deb' | wc -l
     - name: Install repository tools
       run: |
