@@ -105,7 +105,10 @@ jobs:
           done <<< "$CHANGED_FILES"
         fi
 
-        sort -u ./build_gpkg_packages.txt -o ./build_gpkg_packages.txt
+        # Giữ thứ tự gói: chế độ seed cần thứ tự thủ công (ví dụ gmp trước
+        # gcc-libs), nên chỉ loại trùng chứ không sắp xếp lại.
+        awk '!seen[$0]++' ./build_gpkg_packages.txt > ./build_gpkg_packages.txt.tmp
+        mv ./build_gpkg_packages.txt.tmp ./build_gpkg_packages.txt
         sort -u ./build_gpkg_subpackages.txt -o ./build_gpkg_subpackages.txt
 
         if [ -s ./build_gpkg_packages.txt ]; then
