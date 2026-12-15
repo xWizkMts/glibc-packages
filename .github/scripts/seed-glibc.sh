@@ -20,7 +20,8 @@ fi
 tmpdir="$(mktemp -d)"
 trap 'rm -rf "$tmpdir"' EXIT
 curl -fsSL -o "$tmpdir/glibc.deb" "$repo_url/$filename"
-dpkg-deb -x "$tmpdir/glibc.deb" /
+# Giải nén giống build system: bỏ qua entry "./" để không đổi metadata của /.
+ar p "$tmpdir/glibc.deb" data.tar.xz | tar xJ --no-overwrite-dir --transform='s#^.$#data#' -C /
 version="$(dpkg-deb -f "$tmpdir/glibc.deb" Version)"
 
 # Đánh dấu để termux_install_temporary_glibc() không tải đè glibc com.termux.
