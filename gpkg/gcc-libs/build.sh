@@ -38,6 +38,9 @@ termux_step_pre_configure() {
 	CXXFLAGS=${CXXFLAGS/-Werror=format-security/}
 	CFLAGS+=" -I${TERMUX_PREFIX}/include -L${TERMUX_PREFIX}/lib"
 	CXXFLAGS+=" -I${TERMUX_PREFIX}/include -L${TERMUX_PREFIX}/lib"
+	# GCC 16 mặc định -std=gnu++23; libcody của GCC 14 dùng literal u8 kiểu
+	# char8_t nên không biên dịch được, cần giữ chuẩn C++17.
+	CXXFLAGS+=" -std=gnu++17"
 }
 
 termux_step_configure() {
