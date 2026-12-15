@@ -149,6 +149,10 @@ jobs:
         if [ "${{ github.event.inputs.seed }}" == "true" ]; then
           echo "Seed mode: building without dependency check (-s)"
           build_flags=(-s -C)
+          # glibc tạm của CGCT mang prefix com.termux nên không dùng được để
+          # chạy thử binary; cài glibc thật của repo trước khi build.
+          ./scripts/run-docker.sh ./.github/scripts/seed-glibc.sh \
+            "${{ vars.R2_PUBLIC_URL }}/wizkterm-glibc"
         fi
 
         ./scripts/run-docker.sh ./build-package.sh "${build_flags[@]}" -a aarch64 --library glibc "${packages[@]}"
