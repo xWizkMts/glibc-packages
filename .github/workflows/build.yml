@@ -66,6 +66,15 @@ jobs:
           done
         }
 
+        # Commit merge có dòng %ci:no-build thì bỏ qua build (tránh build lại
+        # toàn bộ khi chỉ hợp nhất thay đổi workflow).
+        if [ "${{ github.event_name }}" != "workflow_dispatch" ] \
+          && grep -qiP '^\s*%ci:no-build\s*$' <(git log --format="%B" -n 1 HEAD); then
+          echo "[!] %ci:no-build: bỏ qua build"
+          echo "skip-building=true" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
         if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
           read -a PACKAGES <<< "${MANUAL_INPUT_PACKAGES//$'\n'/ }"
           for pkg in "${PACKAGES[@]}"; do
