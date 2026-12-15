@@ -142,32 +142,20 @@ else
 fi
 
 echo "==> Sao chép .deb vào pool"
-manifest="$DEB_DIR/built_gpkg_packages.txt"
-if [ ! -f "$manifest" ]; then
-  echo "Không có $(basename "$manifest") trong $DEB_DIR" >&2
-  exit 1
-fi
+# Mọi .deb trong thư mục đầu vào đều thuộc repo glibc của lần build này.
+for deb in "$DEB_DIR"/*.deb; do
+  [ -f "$deb" ] || continue
 
-while read -r pkg; do
-  [ -n "$pkg" ] || continue
+  deb_arch="$(dpkg-deb -f "$deb" Architecture)"
+  # Gói platform-independent khai báo Architecture: all nhưng vẫn thuộc
+  # binary-$ARCH của repo, nên phải nhận cả hai giá trị.
+  if [ "$deb_arch" != "$ARCH" ] && [ "$deb_arch" != "all" ]; then
+    echo "    Bỏ qua $(basename "$deb"): kiến trúc $deb_arch khác $ARCH"
+    continue
+  fi
 
-  # Mỗi gói có thể sinh ra gói chính, gói -static và biến thể -glibc.
-  for pattern in "${pkg}_*.deb" "${pkg}-static_*.deb" "${pkg}-glibc_*.deb" "${pkg}-glibc-static_*.deb"; do
-    for deb in "$DEB_DIR"/$pattern; do
-      [ -f "$deb" ] || continue
-
-      deb_arch="$(dpkg-deb -f "$deb" Architecture)"
-      # Gói platform-independent khai báo Architecture: all nhưng vẫn thuộc
-      # binary-$ARCH của repo, nên phải nhận cả hai giá trị.
-      if [ "$deb_arch" != "$ARCH" ] && [ "$deb_arch" != "all" ]; then
-        echo "    Bỏ qua $(basename "$deb"): kiến trúc $deb_arch khác $ARCH"
-        continue
-      fi
-
-      copy_deb_to_pool "$deb" || continue
-    done
-  done
-done < "$manifest"
+  copy_deb_to_pool "$deb" || continue
+done
 
 if [ "$pkg_count" -eq 0 ]; then
   if [ "$skipped_newer" -gt 0 ]; then

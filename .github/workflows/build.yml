@@ -148,12 +148,10 @@ jobs:
         test -f ./build_gpkg_subpackages.txt && cat ./build_gpkg_subpackages.txt >> ./debs/built_gpkg_packages.txt \
           && rm ./build_gpkg_subpackages.txt
 
-        if [ -f "./debs/built_gpkg_packages.txt" ] && [ -d "output" ]; then
-          while read -r pkg; do
-            [ -n "$pkg" ] || continue
-            # Match gói chính, -static và biến thể -glibc.
-            find output \( -name "${pkg}_*.deb" -o -name "${pkg}-static_*.deb" -o -name "${pkg}-glibc_*.deb" -o -name "${pkg}-glibc-static_*.deb" \) -type f -print0 | xargs -0r mv -t debs/
-          done < ./debs/built_gpkg_packages.txt
+        if [ -d "output" ]; then
+          # Toàn bộ .deb trong output đều là gói glibc của lần build này, kể cả
+          # dependency được build kèm, nên chuyển hết để publish không bỏ sót.
+          find output -maxdepth 1 -name '*.deb' -exec mv -t debs/ {} +
         fi
 
         # Files containing certain symbols (e.g. ":") will cause failure in actions/upload-artifact.
