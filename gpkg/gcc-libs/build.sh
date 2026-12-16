@@ -48,6 +48,11 @@ termux_step_pre_configure() {
 
 termux_step_configure() {
 	local CONFIGFLAG=""
+	# Giai đoạn seed chưa có binutils trong prefix, dùng ld của toolchain.
+	local ld_for_target=$TERMUX_PREFIX/bin/ld
+	if [ ! -x "$ld_for_target" ]; then
+		ld_for_target=$(command -v ${TERMUX_HOST_PLATFORM}-ld || command -v ld)
+	fi
 	case $TERMUX_ARCH in
 		"aarch64") CONFIGFLAG="--with-arch=armv8-a --enable-fix-cortex-a53-835769 --enable-fix-cortex-a53-843419";;
 		"arm") CONFIGFLAG="--with-arch=armv7-a --with-float=hard --with-fpu=neon";;
@@ -88,7 +93,7 @@ termux_step_configure() {
 		--enable-host-shared \
 		--disable-libssp \
 		--disable-libstdcxx-pch \
-		LD_FOR_TARGET=$TERMUX_PREFIX/bin/ld || (cat config.log && exit 1)
+		LD_FOR_TARGET=$ld_for_target || (cat config.log && exit 1)
 }
 
 termux_step_make() {
