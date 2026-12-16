@@ -38,12 +38,13 @@ termux_step_pre_configure() {
 	CXXFLAGS=${CXXFLAGS/-Werror=format-security/}
 	CFLAGS+=" -I${TERMUX_PREFIX}/include -L${TERMUX_PREFIX}/lib"
 	CXXFLAGS+=" -I${TERMUX_PREFIX}/include -L${TERMUX_PREFIX}/lib"
-	# GCC 16 mặc định -std=gnu++23; libcody của GCC 14 dùng literal u8 kiểu
-	# char8_t nên không biên dịch được, cần giữ chuẩn C++17.
-	CXXFLAGS+=" -std=gnu++17"
 	# libcody/configure đòi chính xác __cplusplus == 201103; đổi sang kiểm tra
-	# tối thiểu để chấp nhận -std=gnu++17 trong CXXFLAGS.
+	# tối thiểu để chấp nhận chế độ C++ mặc định của GCC 16.
 	sed -i 's/__cplusplus != 201103/__cplusplus < 201103L/' ${TERMUX_PKG_SRCDIR}/libcody/configure
+	# GCC 16 mặc định gnu++23: literal u8"..." có kiểu char8_t nhưng libcody
+	# GCC 14 cần char, bỏ tiền tố u8 khỏi các literal ASCII.
+	find ${TERMUX_PKG_SRCDIR}/libcody -type f \( -name '*.cc' -o -name '*.hh' \) \
+		-exec sed -i 's/\bu8"/"/g' {} +
 	# Linker CGCT chạy trên QEMU không tải được liblto_plugin.so của prefix;
 	# tắt dùng plugin khi liên kết, plugin vẫn được build và cài vào gói.
 	CFLAGS+=" -fno-use-linker-plugin"
