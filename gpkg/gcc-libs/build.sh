@@ -104,8 +104,8 @@ termux_step_make() {
 	make all-gcc
 	# configure-gcc có thể xoá liblto_plugin.so do all-lto-plugin cài trước;
 	# cài lại để bước liên kết libgcc tìm thấy plugin.
-	install -m755 build/lto-plugin/.libs/liblto_plugin.so build/gcc/liblto_plugin.so
-	install -m644 build/lto-plugin/liblto_plugin.la build/gcc/liblto_plugin.la
+	install -m755 lto-plugin/.libs/liblto_plugin.so gcc/liblto_plugin.so
+	install -m644 lto-plugin/liblto_plugin.la gcc/liblto_plugin.la
 	make
 }
 
