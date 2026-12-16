@@ -11,17 +11,25 @@ arch="${2:-aarch64}"
 prefix="${3:-/data/data/com.wizkterm/files/usr/glibc}"
 
 packages="$(curl -fsSL "$repo_url/dists/glibc/stable/binary-$arch/Packages")"
-filename="$(awk '/^Package: glibc$/{found=1} found && /^Filename: /{print $2; exit}' <<< "$packages")"
-if [ -z "$filename" ]; then
-	echo "Không tìm thấy gói glibc trong Packages của $repo_url" >&2
-	exit 1
-fi
-
 tmpdir="$(mktemp -d)"
 trap 'rm -rf "$tmpdir"' EXIT
-curl -fsSL -o "$tmpdir/glibc.deb" "$repo_url/$filename"
-# Giải nén giống build system: bỏ qua entry "./" để không đổi metadata của /.
-ar p "$tmpdir/glibc.deb" data.tar.xz | tar xJ --no-overwrite-dir --transform='s#^.$#data#' -C /
+
+install_package() {
+	local pkg="$1" filename
+	filename="$(awk -v pkg="$pkg" '$1 == "Package:" && $2 == pkg {found=1}
+		found && $1 == "Filename:" {print $2; exit}' <<< "$packages")"
+	if [ -z "$filename" ]; then
+		echo "Không tìm thấy gói $pkg trong Packages của $repo_url" >&2
+		exit 1
+	fi
+	curl -fsSL -o "$tmpdir/$pkg.deb" "$repo_url/$filename"
+	# Giải nén giống build system: bỏ qua entry "./" để không đổi metadata của /.
+	ar p "$tmpdir/$pkg.deb" data.tar.xz | tar xJ --no-overwrite-dir --transform='s#^.$#data#' -C /
+}
+
+# glibc cần header asm/ từ linux-api-headers; chế độ -s không tự cài dependency.
+install_package linux-api-headers-glibc
+install_package glibc
 version="$(dpkg-deb -f "$tmpdir/glibc.deb" Version)"
 
 # Đánh dấu để termux_install_temporary_glibc() không tải đè glibc com.termux.
