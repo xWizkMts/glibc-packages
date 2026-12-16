@@ -44,6 +44,10 @@ termux_step_pre_configure() {
 	# libcody/configure đòi chính xác __cplusplus == 201103; đổi sang kiểm tra
 	# tối thiểu để chấp nhận -std=gnu++17 trong CXXFLAGS.
 	sed -i 's/__cplusplus != 201103/__cplusplus < 201103L/' ${TERMUX_PKG_SRCDIR}/libcody/configure
+	# Linker CGCT chạy trên QEMU không tải được liblto_plugin.so của prefix;
+	# tắt dùng plugin khi liên kết, plugin vẫn được build và cài vào gói.
+	CFLAGS+=" -fno-use-linker-plugin"
+	CXXFLAGS+=" -fno-use-linker-plugin"
 }
 
 termux_step_configure() {
@@ -97,6 +101,11 @@ termux_step_configure() {
 }
 
 termux_step_make() {
+	make all-gcc
+	# configure-gcc có thể xoá liblto_plugin.so do all-lto-plugin cài trước;
+	# cài lại để bước liên kết libgcc tìm thấy plugin.
+	install -m755 build/lto-plugin/.libs/liblto_plugin.so build/gcc/liblto_plugin.so
+	install -m644 build/lto-plugin/liblto_plugin.la build/gcc/liblto_plugin.la
 	make
 }
 
