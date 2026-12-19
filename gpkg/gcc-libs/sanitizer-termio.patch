@@ -1,0 +1,19 @@
+--- a/libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.cpp	2026-12-19 14:29:35.589979685 +0700
++++ b/libsanitizer/sanitizer_common/sanitizer_platform_limits_posix.cpp	2026-12-19 14:29:35.661979685 +0700
+@@ -486,6 +486,16 @@
+   unsigned struct_mtpos_sz = sizeof(struct mtpos);
+   unsigned struct_rtentry_sz = sizeof(struct rtentry);
+ #if SANITIZER_GLIBC || SANITIZER_ANDROID
++  // glibc 2.44 removed struct termio from <termios.h>; define the legacy
++  // Linux layout so the ioctl interceptor table still has its size.
++  struct termio {
++    unsigned short c_iflag;
++    unsigned short c_oflag;
++    unsigned short c_cflag;
++    unsigned short c_lflag;
++    unsigned char c_line;
++    unsigned char c_cc[8];
++  };
+   unsigned struct_termio_sz = sizeof(struct termio);
+ #endif
+   unsigned struct_vt_consize_sz = sizeof(struct vt_consize);
