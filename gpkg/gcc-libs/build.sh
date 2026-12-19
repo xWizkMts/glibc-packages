@@ -49,6 +49,10 @@ termux_step_pre_configure() {
 	# tắt dùng plugin khi liên kết, plugin vẫn được build và cài vào gói.
 	CFLAGS+=" -fno-use-linker-plugin"
 	CXXFLAGS+=" -fno-use-linker-plugin"
+	# LDFLAGS là biến libstdc++ dùng cho CXXLINK (LTLDFLAGS); thêm vào đây để
+	# mọi bước liên kết thư viện đích đều không nạp plugin lúc build.
+	LDFLAGS="${LDFLAGS:-} -fno-use-linker-plugin"
+	export LDFLAGS
 }
 
 termux_step_configure() {
@@ -107,7 +111,9 @@ termux_step_make() {
 	# cài lại để bước liên kết libgcc tìm thấy plugin.
 	install -m755 lto-plugin/.libs/liblto_plugin.so gcc/liblto_plugin.so
 	install -m644 lto-plugin/liblto_plugin.la gcc/liblto_plugin.la
-	make
+	test -f gcc/liblto_plugin.so || termux_error_exit "missing gcc/liblto_plugin.so"
+	# Truyền LDFLAGS xuống make con để libstdc++ nhận -fno-use-linker-plugin.
+	make LDFLAGS="${LDFLAGS}"
 }
 
 termux_step_make_install() {
